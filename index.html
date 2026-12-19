@@ -86,10 +86,16 @@
   .option .arrow{font-size:1.25rem;color:var(--muted)}
   .topbar{max-width:1080px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
   .topbar .logo{font-size:1.25rem;cursor:pointer;background:none;border:none;padding:0}
-  .trip-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 0;border-top:1px solid var(--line)}
-  .trip-row:first-of-type{border-top:none}
-  .trip-row b{font-size:1.02rem}
-  .trip-row .meta{color:var(--muted);font-size:.88rem;margin-top:3px}
+  .trip-swipe{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+  .trip-swipe:first-of-type{border-top:none}
+  .trip-delete{position:absolute;top:0;right:0;bottom:0;width:96px;background:#dc2626;color:#fff;
+    border:none;font-weight:600;font-size:.95rem;cursor:pointer}
+  .trip-tile{position:relative;background:var(--card);display:flex;justify-content:space-between;
+    align-items:center;gap:14px;padding:20px 4px;touch-action:pan-y;cursor:grab;user-select:none;
+    -webkit-user-select:none;transition:transform .22s ease}
+  .trip-tile.dragging{transition:none;cursor:grabbing}
+  .trip-tile b{font-size:1.02rem}
+  .trip-tile .meta{color:var(--muted);font-size:.88rem;margin-top:3px}
   @media(max-width:640px){.card{padding:20px}header{padding-top:40px}}
 </style>
 </head>
@@ -541,16 +547,56 @@ function renderMyTrips(){
   const trips = store.trips;
   if(!trips.length){ box.innerHTML = '<p class="empty">No trips yet. Plan your first one.</p>'; return; }
   box.innerHTML = trips.map(t=>`
-    <div class="trip-row">
-      <div>
-        <b>${esc(t.destination || 'Untitled trip')}</b>
-        <div class="meta">${t.type==='group'?'Group trip':'Solo trip'}${t.startDate?' · '+esc(t.startDate)+' to '+esc(t.endDate):''} · ${t.places.length} place${t.places.length===1?'':'s'}</div>
-      </div>
-      <div class="row">
+    <div class="trip-swipe">
+      <button class="trip-delete" onclick="deleteTrip(${t.id})" aria-label="Delete trip">Delete</button>
+      <div class="trip-tile" data-swipe>
+        <div>
+          <b>${esc(t.destination || 'Untitled trip')}</b>
+          <div class="meta">${t.type==='group'?'Group trip':'Solo trip'}${t.startDate?' · '+esc(t.startDate)+' to '+esc(t.endDate):''} · ${t.places.length} place${t.places.length===1?'':'s'}</div>
+        </div>
         <button class="btn-soft" onclick="openTrip(${t.id})">Open</button>
-        <button class="btn-ghost" onclick="deleteTrip(${t.id})">Delete</button>
       </div>
     </div>`).join('');
+  attachSwipe();
+}
+
+/* Swipe a trip tile left to reveal Delete */
+function attachSwipe(){
+  const REVEAL = 96;
+  document.querySelectorAll('[data-swipe]').forEach(tile=>{
+    let startX = null, base = 0, moved = false;
+    const offset = () => {
+      const m = /translateX\((-?[\d.]+)px\)/.exec(tile.style.transform || '');
+      return m ? parseFloat(m[1]) : 0;
+    };
+    tile.addEventListener('pointerdown', e=>{
+      if(e.target.closest('button')) return;
+      startX = e.clientX; base = offset(); moved = false;
+      tile.classList.add('dragging');
+      tile.setPointerCapture(e.pointerId);
+    });
+    tile.addEventListener('pointermove', e=>{
+      if(startX === null) return;
+      const dx = e.clientX - startX;
+      if(Math.abs(dx) > 6) moved = true;
+      const x = Math.max(-REVEAL, Math.min(0, base + dx));
+      tile.style.transform = `translateX(${x}px)`;
+    });
+    const end = ()=>{
+      if(startX === null) return;
+      tile.classList.remove('dragging');
+      tile.style.transform = offset() < -REVEAL/2 ? `translateX(${-REVEAL}px)` : 'translateX(0)';
+      startX = null;
+    };
+    tile.addEventListener('pointerup', end);
+    tile.addEventListener('pointercancel', end);
+    tile.addEventListener('click', e=>{
+      if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; }
+      else if(offset() < 0 && !e.target.closest('button')){
+        tile.style.transform = 'translateX(0)';
+      }
+    }, true);
+  });
 }
 
 refreshPlanner();
