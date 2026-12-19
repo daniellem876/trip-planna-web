@@ -73,16 +73,73 @@
   .toast.show{transform:translateX(-50%) translateY(0)}
   .banner{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:.92rem;display:none}
   footer{max-width:1080px;margin:0 auto;color:var(--muted);padding:24px 20px 48px;font-size:.88rem}
+  .view{display:none}
+  .view.active{display:block}
+  main.view.active{display:grid}
+  .landing{max-width:1080px;margin:0 auto;padding:12vh 20px 40px}
+  .landing .logo{font-size:clamp(2.8rem,8vw,4.5rem)}
+  .landing .tagline{font-size:1.1rem;margin:14px 0 48px}
+  .options{display:grid;gap:14px;max-width:560px}
+  .option{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;width:100%}
+  .option:hover{border-color:#9ca3af}
+  .option b{display:block;font-size:1.08rem;font-weight:600}
+  .option span{color:var(--muted);font-size:.92rem}
+  .option .arrow{font-size:1.25rem;color:var(--muted)}
+  .topbar{max-width:1080px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+  .topbar .logo{font-size:1.25rem;cursor:pointer;background:none;border:none;padding:0}
+  .trip-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 0;border-top:1px solid var(--line)}
+  .trip-row:first-of-type{border-top:none}
+  .trip-row b{font-size:1.02rem}
+  .trip-row .meta{color:var(--muted);font-size:.88rem;margin-top:3px}
   @media(max-width:640px){.card{padding:20px}header{padding-top:40px}}
 </style>
 </head>
 <body>
-<header>
+<section id="view-landing" class="view landing">
   <div class="logo">TripPlanna</div>
-  <p class="tagline">Enter your destination, dates, and the places you want to visit. TripPlanna builds a day-by-day itinerary with weather and a gallery for every stop.</p>
-</header>
+  <p class="tagline">Plan the trip. We build the itinerary.</p>
+  <div class="options">
+    <button class="option" onclick="startTrip('solo')">
+      <div><b>Plan a solo trip</b><span>Destination, dates, places — itinerary and weather</span></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="option" onclick="startTrip('group')">
+      <div><b>Plan a group trip</b><span>Shared itinerary and spending for the group</span></div>
+      <div class="arrow">→</div>
+    </button>
+    <button class="option" onclick="showView('trips')">
+      <div><b>My trips</b><span>Trips you have already planned</span></div>
+      <div class="arrow">→</div>
+    </button>
+  </div>
+</section>
 
-<main>
+<div id="plannerChrome" style="display:none">
+  <div class="topbar">
+    <button class="logo" onclick="showView('landing')">TripPlanna</button>
+    <div class="row">
+      <button class="btn-ghost" onclick="showView('trips')">My trips</button>
+      <button class="btn-ghost" onclick="showView('landing')">Home</button>
+    </div>
+  </div>
+</div>
+
+<section id="view-trips" class="view">
+  <main>
+    <section class="card">
+      <h2>My trips</h2>
+      <p class="sub">Trips saved in this browser.</p>
+      <div id="tripsBox"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn-primary" onclick="startTrip('solo')">Plan a solo trip</button>
+        <button class="btn-soft" onclick="startTrip('group')">Plan a group trip</button>
+      </div>
+    </section>
+  </main>
+</section>
+
+<main id="view-planner" class="view">
   <div class="banner" id="sharedBanner">You are viewing a shared itinerary from the trip host.</div>
 
   <section class="card">
@@ -148,7 +205,7 @@
     <div id="itineraryBox" style="margin-top:22px"><p class="empty">Add places, then build your itinerary.</p></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="groupCard">
     <h2>Group trip <span class="tag" style="vertical-align:2px">Premium</span></h2>
     <p class="sub">The host builds the itinerary and shares it with the group. Track shared spending and settle up.</p>
     <div class="grid cols3">
@@ -172,15 +229,24 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let state = JSON.parse(localStorage.getItem('tripPlanna') || 'null') || {
-  destination:'', startDate:'', endDate:'',
-  places:[], members:['Host'], expenses:[], weather:null
-};
-// normalize categories saved by the earlier version
-state.places.forEach(p => { p.cat = p.cat.replace(/^[^\w]+/,'').trim(); });
+function blankTrip(type){
+  return { id:Date.now()+Math.random(), type:type||'solo', destination:'', startDate:'', endDate:'',
+    places:[], members:['Host'], expenses:[], weather:null, createdAt:Date.now() };
+}
+let store = JSON.parse(localStorage.getItem('tripPlannaTrips') || 'null');
+if(!store){
+  const legacy = JSON.parse(localStorage.getItem('tripPlanna') || 'null');
+  const first = legacy ? Object.assign(blankTrip('solo'), legacy) : blankTrip('solo');
+  store = { trips:[first], currentId:first.id };
+}
+store.trips.forEach(t => (t.places||[]).forEach(p => { p.cat = p.cat.replace(/^[^\w]+/,'').trim(); }));
+let state = store.trips.find(t=>t.id===store.currentId) || store.trips[0];
 let itinerary = [];
 
-function save(){ localStorage.setItem('tripPlanna', JSON.stringify(state)); }
+function save(){
+  store.currentId = state.id;
+  localStorage.setItem('tripPlannaTrips', JSON.stringify(store));
+}
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -378,9 +444,8 @@ function shareTrip(){
   if(!location.hash.startsWith('#trip=')) return;
   try{
     const shared = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
-    Object.assign(state, shared); save();
-    $('sharedBanner').style.display='block';
-    ['destination','startDate','endDate'].forEach(id=>$(id).value=state[id]||'');
+    state = Object.assign(blankTrip('group'), shared, {shared:true});
+    store.trips.unshift(state); save();
   }catch(e){}
 })();
 
@@ -443,8 +508,56 @@ function loadSample(){
   save(); renderPlaces(); renderGroup(); loadWeather().then(generate);
 }
 
-renderPlaces(); renderGroup(); renderWeather();
-if(state.places.length && tripDays().length) generate();
+/* Views */
+function showView(name){
+  ['landing','trips','planner'].forEach(v =>
+    $('view-'+v).classList.toggle('active', v===name));
+  $('plannerChrome').style.display = name==='landing' ? 'none' : 'block';
+  if(name==='trips') renderMyTrips();
+  window.scrollTo(0,0);
+}
+function refreshPlanner(){
+  ['destination','startDate','endDate'].forEach(id=>$(id).value=state[id]||'');
+  $('groupCard').style.display = state.type==='group' ? 'block' : 'none';
+  $('sharedBanner').style.display = state.shared ? 'block' : 'none';
+  renderPlaces(); renderGroup(); renderWeather();
+  if(state.places.length && tripDays().length) generate();
+  else $('itineraryBox').innerHTML = '<p class="empty">Add places, then build your itinerary.</p>';
+}
+function startTrip(type){
+  const trip = blankTrip(type);
+  store.trips.unshift(trip);
+  state = trip; save(); refreshPlanner(); showView('planner');
+}
+function openTrip(id){
+  state = store.trips.find(t=>t.id===id) || state;
+  save(); refreshPlanner(); showView('planner');
+}
+function deleteTrip(id){
+  store.trips = store.trips.filter(t=>t.id!==id);
+  if(!store.trips.length) store.trips.push(blankTrip('solo'));
+  if(!store.trips.find(t=>t.id===state.id)) state = store.trips[0];
+  save(); renderMyTrips();
+}
+function renderMyTrips(){
+  const box = $('tripsBox');
+  const trips = store.trips.filter(t => t.destination || t.places.length);
+  if(!trips.length){ box.innerHTML = '<p class="empty">No trips yet. Plan your first one.</p>'; return; }
+  box.innerHTML = trips.map(t=>`
+    <div class="trip-row">
+      <div>
+        <b>${esc(t.destination || 'Untitled trip')}</b>
+        <div class="meta">${t.type==='group'?'Group trip':'Solo trip'}${t.startDate?' · '+esc(t.startDate)+' to '+esc(t.endDate):''} · ${t.places.length} place${t.places.length===1?'':'s'}</div>
+      </div>
+      <div class="row">
+        <button class="btn-soft" onclick="openTrip(${t.id})">Open</button>
+        <button class="btn-ghost" onclick="deleteTrip(${t.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+refreshPlanner();
+showView(location.hash.startsWith('#trip=') ? 'planner' : 'landing');
 </script>
 </body>
 </html>

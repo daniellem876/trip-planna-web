@@ -6,6 +6,9 @@ A minimalist trip-planning web app. Enter your destination, dates, and the place
 
 ## Features
 
+- **Landing page** — plan a solo trip, plan a group trip, or open My trips
+- **My trips** — every trip you plan is saved in the browser and can be reopened or deleted
+
 - **Itinerary builder** — must-sees first, grouped by time of day, with buffers between stops
 - **Weather tracking** — destination forecast per trip day via [Open-Meteo](https://open-meteo.com/) (no API key): temps, rain chance, UV, sunrise/sunset & golden hour
 - **Weather-aware planning** — outdoor spots get steered to sunnier days; sunset spots schedule around actual sunset
