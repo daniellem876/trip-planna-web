@@ -166,7 +166,9 @@ AI is used where it's strongest: extracting places from links and text, suggesti
 
 Travelers don't struggle to find places — they struggle to turn a saved list into a day that actually works, and to coordinate that plan with other people. This app solves both: a trustworthy itinerary engine for solo planning, and a premium group layer with a host itinerary and shared spending. The free solo planner drives adoption; group trips drive revenue and viral growth, because every trip invites new users.
 
-## 15. Update — Weather, vibe boards, and positioning for the travel girlies
+## 15. Update — Weather and galleries
+
+> Note (2026-12-18): Danielle decided against girlie branding. The app is named **TripPlanna** with a minimalist UI and no emojis. The weather and gallery features below remain; the positioning and girlies-first framing do not.
 
 ### Positioning
 This app is built for the travel girlies: the girls who plan the trip, save every TikTok, coordinate the group chat, plan outfits around locations, and care as much about how a place *feels* as where it is. The design language is soft, chic, and visual — Pinterest meets a planner — not a corporate travel dashboard. Every feature is judged by one question: does this make planning feel as fun as the trip itself?
