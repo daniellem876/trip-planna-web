@@ -87,18 +87,11 @@
 
   <section class="card">
     <h2><span class="step">1</span>Trip details</h2>
-    <p class="sub">Destination, dates, and pace. Weather loads for your exact dates.</p>
-    <div class="grid cols4">
+    <p class="sub">Destination and dates. Weather loads for your exact dates.</p>
+    <div class="grid cols3">
       <div><label>Destination</label><input id="destination" placeholder="e.g. Miami, Florida"></div>
       <div><label>Start date</label><input id="startDate" type="date"></div>
       <div><label>End date</label><input id="endDate" type="date"></div>
-      <div><label>Pace</label>
-        <select id="pace">
-          <option value="relaxed">Relaxed</option>
-          <option value="balanced" selected>Balanced</option>
-          <option value="packed">Packed</option>
-        </select>
-      </div>
     </div>
     <div class="row" style="margin-top:18px">
       <button class="btn-soft" onclick="loadWeather()">Check weather</button>
@@ -180,7 +173,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let state = JSON.parse(localStorage.getItem('tripPlanna') || 'null') || {
-  destination:'', startDate:'', endDate:'', pace:'balanced',
+  destination:'', startDate:'', endDate:'',
   places:[], members:['Host'], expenses:[], weather:null
 };
 // normalize categories saved by the earlier version
@@ -191,7 +184,7 @@ function save(){ localStorage.setItem('tripPlanna', JSON.stringify(state)); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-['destination','startDate','endDate','pace'].forEach(id=>{
+['destination','startDate','endDate'].forEach(id=>{
   $(id).value = state[id] || '';
   $(id).addEventListener('change', ()=>{ state[id]=$(id).value; save(); });
 });
@@ -315,7 +308,7 @@ function renderPlaces(){
 }
 
 /* Itinerary engine */
-const PACE = { relaxed:{start:11, max:3, buffer:1}, balanced:{start:10, max:4, buffer:.75}, packed:{start:9, max:6, buffer:.5} };
+const DAY = {start:10, max:4, buffer:.75};
 const TIME_ORDER = {morning:0, afternoon:1, sunset:2, evening:3, night:4};
 const TIME_START = {morning:9, afternoon:13, sunset:17.5, evening:19, night:21.5};
 function fmtTime(h){ const hh=Math.floor(h), mm=Math.round((h-hh)*60);
@@ -326,7 +319,7 @@ function generate(){
   const days = tripDays();
   if(!days.length){ toast('Pick your start and end dates first.'); return; }
   if(!state.places.length){ toast('Add at least one place.'); return; }
-  const pace = PACE[state.pace] || PACE.balanced;
+  const day = DAY;
   const dayRain = days.map(d => weatherFor(isoDay(d))?.rain ?? 0);
   const driestFirst = days.map((_,i)=>i).sort((a,b)=>dayRain[a]-dayRain[b]);
   const buckets = days.map(()=>[]);
@@ -338,9 +331,9 @@ function generate(){
     const order = place.setting==='outdoor' ? driestFirst : days.map((_,i)=>i);
     let best = null;
     for(const i of order){
-      if(buckets[i].length >= pace.max) continue;
+      if(buckets[i].length >= day.max) continue;
       if(best===null || buckets[i].length < buckets[best].length) best = i;
-      if(place.setting==='outdoor' && dayRain[i] <= 30 && buckets[i].length < pace.max){ best = i; break; }
+      if(place.setting==='outdoor' && dayRain[i] <= 30 && buckets[i].length < day.max){ best = i; break; }
     }
     if(best===null) best = buckets.indexOf(buckets.reduce((a,b)=>a.length<=b.length?a:b));
     buckets[best].push(place);
@@ -348,13 +341,13 @@ function generate(){
 
   itinerary = days.map((date,i)=>{
     const stops = buckets[i].sort((a,b)=>TIME_ORDER[a.time]-TIME_ORDER[b.time]);
-    let clock = pace.start; const scheduled = [];
+    let clock = day.start; const scheduled = [];
     for(const s of stops){
       clock = Math.max(clock, Math.min(TIME_START[s.time], clock + 2));
       if(s.time==='sunset'){ const w=weatherFor(isoDay(date));
         if(w){ const [h,m]=w.sunset.split(':').map(Number); clock = Math.max(clock, h + m/60 - .75); } }
       scheduled.push({...s, at:clock});
-      clock += s.hours + pace.buffer;
+      clock += s.hours + day.buffer;
     }
     return { date, weather: weatherFor(isoDay(date)), stops: scheduled };
   });
@@ -377,7 +370,7 @@ function renderItinerary(){
 /* Share host itinerary */
 function shareTrip(){
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify(
-    {destination:state.destination,startDate:state.startDate,endDate:state.endDate,pace:state.pace,places:state.places}))));
+    {destination:state.destination,startDate:state.startDate,endDate:state.endDate,places:state.places}))));
   const link = location.origin + location.pathname + '#trip=' + payload;
   navigator.clipboard?.writeText(link).then(()=>toast('Share link copied.'),()=>prompt('Copy your share link:', link));
 }
@@ -387,7 +380,7 @@ function shareTrip(){
     const shared = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
     Object.assign(state, shared); save();
     $('sharedBanner').style.display='block';
-    ['destination','startDate','endDate','pace'].forEach(id=>$(id).value=state[id]||'');
+    ['destination','startDate','endDate'].forEach(id=>$(id).value=state[id]||'');
   }catch(e){}
 })();
 
@@ -434,8 +427,7 @@ function renderGroup(){
 /* Sample */
 function loadSample(){
   const start = new Date(Date.now()+7*864e5), end = new Date(Date.now()+10*864e5);
-  state.destination='Miami, Florida'; state.startDate=isoDay(start); state.endDate=isoDay(end); state.pace='balanced';
-  ['destination','startDate','endDate','pace'].forEach(id=>$(id).value=state[id]);
+  state.destination='Miami, Florida'; state.startDate=isoDay(start); state.endDate=isoDay(end); ['destination','startDate','endDate'].forEach(id=>$(id).value=state[id]);
   state.places = [
     {name:'Wynwood Walls',cat:'Museum / culture',time:'morning',hours:2,priority:'must',setting:'outdoor'},
     {name:'South Beach',cat:'Beach / outdoors',time:'afternoon',hours:4,priority:'must',setting:'outdoor'},

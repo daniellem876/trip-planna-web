@@ -6,7 +6,7 @@ A minimalist trip-planning web app. Enter your destination, dates, and the place
 
 ## Features
 
-- **Itinerary builder** — must-sees first, grouped by time of day, paced (relaxed / balanced / packed) with buffers
+- **Itinerary builder** — must-sees first, grouped by time of day, with buffers between stops
 - **Weather tracking** — destination forecast per trip day via [Open-Meteo](https://open-meteo.com/) (no API key): temps, rain chance, UV, sunrise/sunset & golden hour
 - **Weather-aware planning** — outdoor spots get steered to sunnier days; sunset spots schedule around actual sunset
 - **Galleries** — a Pinterest-style board per place for outfit ideas, mood references, and photo spots (paste image links or upload)
