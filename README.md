@@ -1,4 +1,4 @@
-# TripPlanna
+# Trip Planner
 
 A minimalist trip-planning web app. Enter your destination, dates, and the places you want to visit — get a day-by-day itinerary, destination weather, and a gallery for every stop.
 

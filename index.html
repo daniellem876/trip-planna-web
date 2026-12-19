@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TripPlanna — Plan your trip</title>
+<title>Trip Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,6 @@
   body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
   header{max-width:1080px;margin:0 auto;padding:56px 20px 8px}
   .logo{font-size:2rem;font-weight:700;letter-spacing:-.03em}
-  .tagline{color:var(--muted);margin-top:8px;font-size:1rem;max-width:560px;line-height:1.55}
   main{max-width:1080px;margin:0 auto;padding:28px 20px 20px;display:grid;gap:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
   h2{font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
@@ -78,13 +77,12 @@
   main.view.active{display:grid}
   .landing{max-width:1080px;margin:0 auto;padding:12vh 20px 40px}
   .landing .logo{font-size:clamp(2.8rem,8vw,4.5rem)}
-  .landing .tagline{font-size:1.1rem;margin:14px 0 48px}
+  .landing .logo{margin-bottom:48px}
   .options{display:grid;gap:14px;max-width:560px}
   .option{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--card);
     border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;width:100%}
   .option:hover{border-color:#9ca3af}
   .option b{display:block;font-size:1.08rem;font-weight:600}
-  .option span{color:var(--muted);font-size:.92rem}
   .option .arrow{font-size:1.25rem;color:var(--muted)}
   .topbar{max-width:1080px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
   .topbar .logo{font-size:1.25rem;cursor:pointer;background:none;border:none;padding:0}
@@ -97,19 +95,18 @@
 </head>
 <body>
 <section id="view-landing" class="view landing">
-  <div class="logo">TripPlanna</div>
-  <p class="tagline">Plan the trip. We build the itinerary.</p>
+  <div class="logo">Trip Planner</div>
   <div class="options">
     <button class="option" onclick="startTrip('solo')">
-      <div><b>Plan a solo trip</b><span>Destination, dates, places — itinerary and weather</span></div>
+      <div><b>Plan a solo trip</b></div>
       <div class="arrow">→</div>
     </button>
     <button class="option" onclick="startTrip('group')">
-      <div><b>Plan a group trip</b><span>Shared itinerary and spending for the group</span></div>
+      <div><b>Plan a group trip</b></div>
       <div class="arrow">→</div>
     </button>
     <button class="option" onclick="showView('trips')">
-      <div><b>My trips</b><span>Trips you have already planned</span></div>
+      <div><b>My trips</b></div>
       <div class="arrow">→</div>
     </button>
   </div>
@@ -117,7 +114,7 @@
 
 <div id="plannerChrome" style="display:none">
   <div class="topbar">
-    <button class="logo" onclick="showView('landing')">TripPlanna</button>
+    <button class="logo" onclick="showView('landing')">Trip Planner</button>
     <div class="row">
       <button class="btn-ghost" onclick="showView('trips')">My trips</button>
       <button class="btn-ghost" onclick="showView('landing')">Home</button>
@@ -224,7 +221,7 @@
   </section>
 </main>
 
-<footer>TripPlanna</footer>
+<footer>Trip Planner</footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -541,7 +538,7 @@ function deleteTrip(id){
 }
 function renderMyTrips(){
   const box = $('tripsBox');
-  const trips = store.trips.filter(t => t.destination || t.places.length);
+  const trips = store.trips;
   if(!trips.length){ box.innerHTML = '<p class="empty">No trips yet. Plan your first one.</p>'; return; }
   box.innerHTML = trips.map(t=>`
     <div class="trip-row">
