@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Planna — plan the trip, pin the vibe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush:#f7d9e3; --rose:#e58bb1; --deep:#b84a7d; --cream:#fff8f3; --ink:#3d2c35;
+    --muted:#9a7b8a; --card:#ffffff; --line:#f3e0e9; --gold:#d9a441; --mint:#bfe3d0;
+    --shadow:0 10px 30px rgba(184,74,125,.12); --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Outfit',sans-serif;background:linear-gradient(180deg,#fff3f7 0%,var(--cream) 340px);color:var(--ink);min-height:100vh}
+  header{max-width:1180px;margin:0 auto;padding:34px 20px 10px;text-align:center}
+  .logo{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,4rem);font-weight:700}
+  .logo em{color:var(--deep);font-style:italic}
+  .tagline{color:var(--muted);font-size:1.05rem;margin-top:6px}
+  .badge{display:inline-block;background:var(--blush);color:var(--deep);font-weight:600;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:14px}
+  main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:4px}
+  h2 .step{color:var(--rose);font-style:italic}
+  .sub{color:var(--muted);font-size:.93rem;margin-bottom:16px}
+  .grid{display:grid;gap:14px}
+  .grid.cols4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .grid.cols3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  label{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:.98rem;background:#fffdfb;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rose)}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:600;transition:transform .12s,box-shadow .12s}
+  button:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--rose),var(--deep));color:#fff;padding:13px 28px;font-size:1rem;box-shadow:0 8px 20px rgba(184,74,125,.3)}
+  .btn-soft{background:var(--blush);color:var(--deep);padding:10px 20px}
+  .btn-ghost{background:transparent;color:var(--muted);padding:8px 14px;border:1.5px solid var(--line)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .place{border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;background:#fffdfb}
+  .place-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .place-name{font-weight:600;font-size:1.05rem}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:.74rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--blush);color:var(--deep)}
+  .tag.mint{background:var(--mint);color:#27634a}.tag.gold{background:#f7e8c8;color:#8a6414}
+  .icon-btn{background:none;font-size:1.05rem;color:var(--muted);padding:2px 6px}
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .pin{border-radius:12px;overflow:hidden;position:relative;aspect-ratio:3/4;background:linear-gradient(150deg,var(--blush),#f3c6d8)}
+  .pin img{width:100%;height:100%;object-fit:cover;display:block}
+  .pin .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(61,44,53,.75));color:#fff;font-size:.68rem;font-weight:600;padding:14px 7px 6px}
+  .pin .del{position:absolute;top:4px;right:4px;background:rgba(255,255,255,.9);border-radius:50%;width:20px;height:20px;font-size:.7rem;line-height:1;color:var(--deep)}
+  .pin-empty{display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--deep);height:100%}
+  .add-pin{display:grid;gap:8px}
+  .add-pin .row input{flex:1;min-width:140px}
+  .weather-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+  .wday{border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:linear-gradient(180deg,#fff,#fff7fa)}
+  .wday .dow{font-weight:700}.wday .icon{font-size:1.9rem;margin:4px 0}
+  .wday .temp{font-weight:600}.wday .meta{color:var(--muted);font-size:.8rem;line-height:1.5}
+  .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .day{border:1.5px solid var(--line);border-radius:18px;padding:18px;background:#fffdfb}
+  .day h3{font-family:'Playfair Display',serif;font-size:1.2rem}
+  .day .day-weather{color:var(--muted);font-size:.86rem;margin:2px 0 14px}
+  .stop{display:flex;gap:12px;padding:11px 0;border-top:1px dashed var(--line)}
+  .stop .time{font-weight:700;color:var(--deep);min-width:74px;font-size:.9rem}
+  .stop .what{flex:1}.stop .what b{display:block}
+  .stop .note{color:var(--muted);font-size:.84rem}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;font-style:italic}
+  .premium{border:2px solid #f0d9a8;background:linear-gradient(180deg,#fffdf6,#fff)}
+  .crown{color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .settle{background:#fff7e8;border:1.5px solid #f0d9a8;border-radius:14px;padding:14px 16px;line-height:1.7}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:999px;font-weight:500;box-shadow:var(--shadow);transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .banner{background:var(--mint);color:#27634a;border-radius:14px;padding:13px 18px;font-weight:500;display:none}
+  footer{text-align:center;color:var(--muted);padding:30px 20px 44px;font-size:.9rem}
+  @media(max-width:640px){.card{padding:18px}.stop .time{min-width:62px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">✈️ for the travel girlies</div>
+  <div class="logo">Trip <em>Planna</em></div>
+  <p class="tagline">Drop your destination, dates &amp; saved spots — get a day-by-day itinerary, the weather, and a vibe board for every stop. 💅</p>
+</header>
+
+<main>
+  <div class="banner" id="sharedBanner">👀 You're viewing the host's shared itinerary. Make your own copy to start planning!</div>
+
+  <!-- STEP 1 -->
+  <section class="card">
+    <h2><span class="step">one —</span> where are we going?</h2>
+    <p class="sub">Destination, dates, and your travel pace. Weather loads automatically.</p>
+    <div class="grid cols4">
+      <div><label>Destination</label><input id="destination" placeholder="e.g. Miami, Florida"></div>
+      <div><label>Start date</label><input id="startDate" type="date"></div>
+      <div><label>End date</label><input id="endDate" type="date"></div>
+      <div><label>Pace</label>
+        <select id="pace">
+          <option value="relaxed">Relaxed — slow mornings 🌸</option>
+          <option value="balanced" selected>Balanced ✨</option>
+          <option value="packed">Packed — see it all 🔥</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn-soft" onclick="loadWeather()">🌤️ Check the weather</button>
+      <button class="btn-ghost" onclick="loadSample()">Load a sample Miami trip</button>
+    </div>
+    <div id="weatherBox" style="margin-top:18px"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card">
+    <h2><span class="step">two —</span> your saved spots</h2>
+    <p class="sub">Every place from your TikTok saves and group chat. Tag the vibe, then pin outfit inspo to each spot's board.</p>
+    <div class="grid cols3">
+      <div><label>Place name</label><input id="pName" placeholder="e.g. Wynwood Walls"></div>
+      <div><label>Category</label>
+        <select id="pCat">
+          <option>🌴 Sightseeing</option><option>🍽️ Food &amp; drink</option><option>☕ Cute cafe</option>
+          <option>🏖️ Beach / outdoors</option><option>🛍️ Shopping</option><option>🎨 Museum / culture</option>
+          <option>🌃 Nightlife</option><option>💆‍♀️ Relax / spa</option><option>📸 Photo spot</option>
+        </select>
+      </div>
+      <div><label>Best time</label>
+        <select id="pTime">
+          <option value="morning">Morning</option><option value="afternoon" selected>Afternoon</option>
+          <option value="sunset">Sunset / golden hour</option><option value="evening">Evening</option>
+          <option value="night">Late night</option>
+        </select>
+      </div>
+      <div><label>Hours needed</label>
+        <select id="pHours"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select>
+      </div>
+      <div><label>Priority</label>
+        <select id="pPriority">
+          <option value="must">💖 Must-see</option><option value="want" selected>Want to see</option>
+          <option value="maybe">If time allows</option>
+        </select>
+      </div>
+      <div><label>Indoor / outdoor</label>
+        <select id="pSetting"><option value="outdoor">Outdoor</option><option value="indoor">Indoor</option><option value="both">Both</option></select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn-primary" onclick="addPlace()">+ Add spot</button>
+    </div>
+    <div id="placesBox" class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card">
+    <h2><span class="step">three —</span> your itinerary</h2>
+    <p class="sub">Must-sees first, grouped by time of day, with buffers for getting ready and getting there. Rainy day? Outdoor spots get steered to sunnier days.</p>
+    <div class="row">
+      <button class="btn-primary" onclick="generate()">✨ Build my itinerary</button>
+      <button class="btn-soft" onclick="shareTrip()">🔗 Copy host share link</button>
+    </div>
+    <div id="itineraryBox" style="margin-top:20px"><p class="empty">Add your spots, then build your itinerary 💌</p></div>
+  </section>
+
+  <!-- PREMIUM -->
+  <section class="card premium">
+    <h2><span class="crown">👑</span> group trip <span class="tag gold">PREMIUM</span></h2>
+    <p class="sub">One host plans, the whole group sees the itinerary, pins to the vibe boards, and splits spending without the awkward math.</p>
+    <div class="grid cols3">
+      <div><label>Add a girlie</label><input id="memberName" placeholder="Name"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn-soft" onclick="addMember()">+ Add to trip</button></div>
+      <div><label>Group</label><div class="tags" id="membersBox" style="padding-top:8px"></div></div>
+    </div>
+    <div class="grid cols4" style="margin-top:18px">
+      <div><label>Expense</label><input id="eName" placeholder="e.g. Dinner at Carbone"></div>
+      <div><label>Amount ($)</label><input id="eAmount" type="number" min="0" step="0.01" placeholder="240"></div>
+      <div><label>Paid by</label><select id="ePayer"></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn-soft" onclick="addExpense()">+ Log expense</button></div>
+    </div>
+    <div id="expensesBox" style="margin-top:16px"></div>
+    <div id="settleBox" style="margin-top:14px"></div>
+  </section>
+</main>
+
+<footer>Made for the travel girlies 💖 · Trip Planna — plan the trip, pin the vibe, split it fair.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = JSON.parse(localStorage.getItem('tripPlanna') || 'null') || {
+  destination:'', startDate:'', endDate:'', pace:'balanced',
+  places:[], members:['Host'], expenses:[], weather:null
+};
+let itinerary = [];
+
+function save(){ localStorage.setItem('tripPlanna', JSON.stringify(state)); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- trip basics ---------- */
+['destination','startDate','endDate','pace'].forEach(id=>{
+  $(id).value = state[id] || '';
+  $(id).addEventListener('change', ()=>{ state[id]=$(id).value; save(); });
+});
+function tripDays(){
+  if(!state.startDate || !state.endDate) return [];
+  const days=[]; let d=new Date(state.startDate+'T12:00:00'); const end=new Date(state.endDate+'T12:00:00');
+  while(d<=end && days.length<30){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return days;
+}
+const fmtDay = d => d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const isoDay = d => d.toISOString().slice(0,10);
+
+/* ---------- weather (Open-Meteo, no key needed) ---------- */
+const WMO = {0:['☀️','Sunny'],1:['🌤️','Mostly sunny'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],
+ 45:['🌫️','Foggy'],48:['🌫️','Foggy'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌦️','Drizzle'],
+ 61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],71:['🌨️','Snow'],73:['🌨️','Snow'],
+ 75:['❄️','Heavy snow'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Downpours'],
+ 95:['⛈️','Thunderstorms'],96:['⛈️','Storms + hail'],99:['⛈️','Storms + hail']};
+
+async function loadWeather(){
+  const dest = $('destination').value.trim();
+  if(!dest){ toast('Add a destination first 🌍'); return; }
+  $('weatherBox').innerHTML = '<p class="empty">Checking the skies over '+esc(dest)+'…</p>';
+  try{
+    const geo = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(dest))).json();
+    if(!geo.results?.length) throw new Error('not found');
+    const {latitude, longitude, name, country} = geo.results[0];
+    const days = tripDays();
+    let url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max` +
+      `&timezone=auto&temperature_unit=fahrenheit`;
+    if(days.length){ url += `&start_date=${isoDay(days[0])}&end_date=${isoDay(days[days.length-1])}`; }
+    else { url += `&forecast_days=7`; }
+    const fc = await (await fetch(url)).json();
+    if(!fc.daily?.time?.length) throw new Error('no forecast');
+    state.weather = { place:`${name}, ${country||''}`, daily: fc.daily };
+    save(); renderWeather();
+    toast('Weather loaded for '+name+' 🌤️');
+  }catch(e){
+    $('weatherBox').innerHTML = '<p class="empty">Couldn\'t load weather — check the destination name, and note forecasts only reach ~16 days out. 🌧️</p>';
+  }
+}
+function weatherFor(dateIso){
+  const w = state.weather; if(!w) return null;
+  const i = w.daily.time.indexOf(dateIso); if(i<0) return null;
+  const [icon,label] = WMO[w.daily.weather_code[i]] || ['🌡️','—'];
+  return { icon, label, hi:Math.round(w.daily.temperature_2m_max[i]), lo:Math.round(w.daily.temperature_2m_min[i]),
+    rain: w.daily.precipitation_probability_max?.[i] ?? null, uv: w.daily.uv_index_max?.[i],
+    sunrise: w.daily.sunrise[i].slice(11,16), sunset: w.daily.sunset[i].slice(11,16) };
+}
+function renderWeather(){
+  const w = state.weather; if(!w){ $('weatherBox').innerHTML=''; return; }
+  $('weatherBox').innerHTML =
+    `<p style="font-weight:600;margin-bottom:10px">🌤️ ${esc(w.place)}</p><div class="weather-strip">` +
+    w.daily.time.map(t=>{ const d=weatherFor(t); const date=new Date(t+'T12:00:00');
+      return `<div class="wday"><div class="dow">${fmtDay(date)}</div><div class="icon">${d.icon}</div>
+        <div class="temp">${d.hi}° / ${d.lo}°F</div>
+        <div class="meta">${d.label}<br>${d.rain!=null?'💧 '+d.rain+'% rain<br>':''}🌅 ${d.sunrise} · 🌇 ${d.sunset}${d.uv!=null?'<br>☀️ UV '+Math.round(d.uv):''}</div></div>`;
+    }).join('') + '</div>';
+}
+
+/* ---------- places + vibe boards ---------- */
+function addPlace(){
+  const name = $('pName').value.trim();
+  if(!name){ toast('Give the spot a name 📍'); return; }
+  state.places.push({ id:Date.now(), name, cat:$('pCat').value, time:$('pTime').value,
+    hours:+$('pHours').value, priority:$('pPriority').value, setting:$('pSetting').value, pins:[] });
+  $('pName').value=''; save(); renderPlaces(); toast(name+' added 💖');
+}
+function removePlace(id){ state.places = state.places.filter(p=>p.id!==id); save(); renderPlaces(); }
+function addPin(id){
+  const url = $('pin-'+id).value.trim(), cap = $('cap-'+id).value.trim() || 'vibe ✨';
+  if(!url){ toast('Paste an image link for the pin 📌'); return; }
+  state.places.find(p=>p.id===id).pins.push({url, cap});
+  save(); renderPlaces();
+}
+function uploadPin(id, input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { state.places.find(p=>p.id===id).pins.push({url:e.target.result, cap:'outfit inspo 👗'}); save(); renderPlaces(); };
+  reader.readAsDataURL(file);
+}
+function removePin(id, idx){ state.places.find(p=>p.id===id).pins.splice(idx,1); save(); renderPlaces(); }
+
+const TIME_LABEL = {morning:'🌅 Morning', afternoon:'☀️ Afternoon', sunset:'🌇 Golden hour', evening:'🌆 Evening', night:'🌃 Late night'};
+const PRI_LABEL = {must:'💖 Must-see', want:'Want to see', maybe:'If time allows'};
+
+function renderPlaces(){
+  const box = $('placesBox');
+  if(!state.places.length){ box.innerHTML = '<p class="empty">No spots yet — add the places living in your saves 📌</p>'; return; }
+  box.innerHTML = state.places.map(p=>`
+    <div class="place">
+      <div class="place-head">
+        <div><div class="place-name">${esc(p.name)}</div>
+          <div class="tags" style="margin-top:6px">
+            <span class="tag">${esc(p.cat)}</span><span class="tag mint">${TIME_LABEL[p.time]}</span>
+            <span class="tag gold">${PRI_LABEL[p.priority]}</span><span class="tag">${p.hours}h · ${p.setting}</span>
+          </div></div>
+        <button class="icon-btn" title="Remove spot" onclick="removePlace(${p.id})">✕</button>
+      </div>
+      <div>
+        <label>📌 Vibe board — outfit &amp; mood inspo</label>
+        <div class="board">
+          ${p.pins.length ? p.pins.map((pin,i)=>`
+            <div class="pin"><img src="${esc(pin.url)}" alt="" onerror="this.parentElement.innerHTML='<div class=pin-empty>💖</div>'">
+              <button class="del" onclick="removePin(${p.id},${i})">✕</button>
+              <div class="cap">${esc(pin.cap)}</div></div>`).join('')
+          : '<div class="pin"><div class="pin-empty">👗</div><div class="cap">pin the outfit</div></div>'}
+        </div>
+      </div>
+      <div class="add-pin">
+        <div class="row">
+          <input id="pin-${p.id}" placeholder="Paste image link…">
+          <input id="cap-${p.id}" placeholder="Caption (e.g. sunset dress)" style="max-width:170px">
+        </div>
+        <div class="row">
+          <button class="btn-soft" onclick="addPin(${p.id})">📌 Pin it</button>
+          <label class="btn-ghost" style="text-transform:none;letter-spacing:0;font-size:.9rem;cursor:pointer">
+            📷 Upload<input type="file" accept="image/*" hidden onchange="uploadPin(${p.id},this)">
+          </label>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- itinerary engine ---------- */
+const PACE = { relaxed:{start:11, max:3, buffer:1}, balanced:{start:10, max:4, buffer:.75}, packed:{start:9, max:6, buffer:.5} };
+const TIME_ORDER = {morning:0, afternoon:1, sunset:2, evening:3, night:4};
+const TIME_START = {morning:9, afternoon:13, sunset:17.5, evening:19, night:21.5};
+function fmtTime(h){ const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  const ap = hh>=12?'PM':'AM'; const h12 = hh%12===0?12:hh%12;
+  return `${h12}:${String(mm).padStart(2,'0')} ${ap}`; }
+
+function generate(){
+  const days = tripDays();
+  if(!days.length){ toast('Pick your start and end dates first 📅'); return; }
+  if(!state.places.length){ toast('Add at least one spot 📍'); return; }
+  const pace = PACE[state.pace] || PACE.balanced;
+
+  // rank days by rain (driest first) so outdoor spots land on sunny days
+  const dayRain = days.map(d => weatherFor(isoDay(d))?.rain ?? 0);
+  const driestFirst = days.map((_,i)=>i).sort((a,b)=>dayRain[a]-dayRain[b]);
+
+  const buckets = days.map(()=>[]);
+  const sorted = [...state.places].sort((a,b)=>
+    ({must:0,want:1,maybe:2}[a.priority]-{must:0,want:1,maybe:2}[b.priority]) ||
+    TIME_ORDER[a.time]-TIME_ORDER[b.time]);
+
+  for(const place of sorted){
+    const order = place.setting==='outdoor' ? driestFirst : days.map((_,i)=>i);
+    // prefer the day (in weather order) with the fewest stops that still has room
+    let best = null;
+    for(const i of order){
+      if(buckets[i].length >= pace.max) continue;
+      if(best===null || buckets[i].length < buckets[best].length) best = i;
+      if(place.setting==='outdoor' && dayRain[i] <= 30 && buckets[i].length < pace.max){ best = i; break; }
+    }
+    if(best===null) best = buckets.indexOf(buckets.reduce((a,b)=>a.length<=b.length?a:b));
+    buckets[best].push(place);
+  }
+
+  itinerary = days.map((date,i)=>{
+    const stops = buckets[i].sort((a,b)=>TIME_ORDER[a.time]-TIME_ORDER[b.time]);
+    let clock = pace.start; const scheduled = [];
+    for(const s of stops){
+      clock = Math.max(clock, Math.min(TIME_START[s.time], clock + 2));
+      if(s.time==='sunset'){ const w=weatherFor(isoDay(date));
+        if(w){ const [h,m]=w.sunset.split(':').map(Number); clock = Math.max(clock, h + m/60 - .75); } }
+      scheduled.push({...s, at:clock});
+      clock += s.hours + pace.buffer;
+    }
+    return { date, weather: weatherFor(isoDay(date)), stops: scheduled };
+  });
+  renderItinerary();
+  toast('Your itinerary is ready ✨');
+}
+function renderItinerary(){
+  $('itineraryBox').innerHTML = '<div class="days">' + itinerary.map(day=>`
+    <div class="day">
+      <h3>${fmtDay(day.date)}</h3>
+      <div class="day-weather">${day.weather ? `${day.weather.icon} ${day.weather.label} · ${day.weather.hi}°/${day.weather.lo}°F${day.weather.rain!=null?' · 💧'+day.weather.rain+'%':''} · 🌇 sunset ${day.weather.sunset}` : 'Weather not loaded'}</div>
+      ${day.stops.length ? day.stops.map(s=>`
+        <div class="stop"><div class="time">${fmtTime(s.at)}</div>
+          <div class="what"><b>${esc(s.name)}</b>
+            <span class="note">${esc(s.cat)} · ${s.hours}h · ${PRI_LABEL[s.priority]}${s.pins.length?' · 📌 '+s.pins.length+' vibe pin'+(s.pins.length>1?'s':''):''}</span>
+          </div></div>`).join('')
+      : '<p class="empty">Free day — pool, nap, wander 🌸</p>'}
+    </div>`).join('') + '</div>';
+}
+
+/* ---------- share host itinerary ---------- */
+function shareTrip(){
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify(
+    {destination:state.destination,startDate:state.startDate,endDate:state.endDate,pace:state.pace,places:state.places}))));
+  const link = location.origin + location.pathname + '#trip=' + payload;
+  navigator.clipboard?.writeText(link).then(()=>toast('Host share link copied 🔗'),()=>prompt('Copy your host link:', link));
+}
+(function loadShared(){
+  if(!location.hash.startsWith('#trip=')) return;
+  try{
+    const shared = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+    Object.assign(state, shared); save();
+    $('sharedBanner').style.display='block';
+    ['destination','startDate','endDate','pace'].forEach(id=>$(id).value=state[id]||'');
+  }catch(e){}
+})();
+
+/* ---------- premium group + spending ---------- */
+function addMember(){
+  const name = $('memberName').value.trim(); if(!name) return;
+  if(state.members.includes(name)){ toast(name+' is already on the trip 💖'); return; }
+  state.members.push(name); $('memberName').value=''; save(); renderGroup();
+}
+function addExpense(){
+  const name=$('eName').value.trim(), amount=parseFloat($('eAmount').value), payer=$('ePayer').value;
+  if(!name || !(amount>0)){ toast('Add an expense name and amount 🧾'); return; }
+  state.expenses.push({name, amount, payer});
+  $('eName').value=''; $('eAmount').value=''; save(); renderGroup();
+}
+function removeExpense(i){ state.expenses.splice(i,1); save(); renderGroup(); }
+function renderGroup(){
+  $('membersBox').innerHTML = state.members.map(m=>`<span class="tag">${esc(m)}</span>`).join('');
+  $('ePayer').innerHTML = state.members.map(m=>`<option>${esc(m)}</option>`).join('');
+  if(!state.expenses.length){
+    $('expensesBox').innerHTML='<p class="empty">No shared expenses yet 🧾</p>'; $('settleBox').innerHTML=''; return;
+  }
+  const total = state.expenses.reduce((s,e)=>s+e.amount,0);
+  $('expensesBox').innerHTML = '<table><tr><th>Expense</th><th>Paid by</th><th>Amount</th><th></th></tr>' +
+    state.expenses.map((e,i)=>`<tr><td>${esc(e.name)}</td><td>${esc(e.payer)}</td><td>$${e.amount.toFixed(2)}</td>
+      <td><button class="icon-btn" onclick="removeExpense(${i})">✕</button></td></tr>`).join('') +
+    `<tr><td colspan="2"><b>Total · $${(total/state.members.length).toFixed(2)} per girlie</b></td><td><b>$${total.toFixed(2)}</b></td><td></td></tr></table>`;
+  // settle up: greedy debtor -> creditor
+  const bal = Object.fromEntries(state.members.map(m=>[m,-total/state.members.length]));
+  state.expenses.forEach(e=>bal[e.payer]+=e.amount);
+  const debtors = Object.entries(bal).filter(([,v])=>v<-0.005).map(([n,v])=>[n,-v]);
+  const creditors = Object.entries(bal).filter(([,v])=>v>0.005).map(([n,v])=>[n,v]);
+  const lines=[];
+  while(debtors.length && creditors.length){
+    const pay = Math.min(debtors[0][1], creditors[0][1]);
+    lines.push(`💸 <b>${esc(debtors[0][0])}</b> owes <b>${esc(creditors[0][0])}</b> $${pay.toFixed(2)}`);
+    debtors[0][1]-=pay; creditors[0][1]-=pay;
+    if(debtors[0][1]<0.005) debtors.shift();
+    if(creditors[0][1]<0.005) creditors.shift();
+  }
+  $('settleBox').innerHTML = '<div class="settle"><b>Settle up 👑</b><br>' +
+    (lines.length?lines.join('<br>'):'All even, besties 💖') + '</div>';
+}
+
+/* ---------- sample ---------- */
+function loadSample(){
+  const start = new Date(Date.now()+7*864e5), end = new Date(Date.now()+10*864e5);
+  state.destination='Miami, Florida'; state.startDate=isoDay(start); state.endDate=isoDay(end); state.pace='balanced';
+  ['destination','startDate','endDate','pace'].forEach(id=>$(id).value=state[id]);
+  state.places = [
+    {name:'Wynwood Walls',cat:'🎨 Museum / culture',time:'morning',hours:2,priority:'must',setting:'outdoor'},
+    {name:'South Beach + beach club',cat:'🏖️ Beach / outdoors',time:'afternoon',hours:4,priority:'must',setting:'outdoor'},
+    {name:'Café La Trova, Little Havana',cat:'🍽️ Food & drink',time:'evening',hours:2,priority:'want',setting:'both'},
+    {name:'Vizcaya Museum & Gardens',cat:'📸 Photo spot',time:'morning',hours:3,priority:'want',setting:'both'},
+    {name:'Design District shopping',cat:'🛍️ Shopping',time:'afternoon',hours:3,priority:'want',setting:'both'},
+    {name:'Rooftop sunset drinks',cat:'🌃 Nightlife',time:'sunset',hours:2,priority:'must',setting:'outdoor'},
+    {name:'Cute brunch spot in Brickell',cat:'☕ Cute cafe',time:'morning',hours:2,priority:'maybe',setting:'indoor'},
+    {name:'Spa morning',cat:'💆‍♀️ Relax / spa',time:'morning',hours:2,priority:'maybe',setting:'indoor'},
+  ].map((p,i)=>({...p,id:Date.now()+i,pins:[]}));
+  state.members=['Danielle (host)','Sarah','Gabby'];
+  state.expenses=[{name:'Beach club cabana',amount:300,payer:'Danielle (host)'},{name:'Dinner night one',amount:240,payer:'Sarah'}];
+  save(); renderPlaces(); renderGroup(); loadWeather().then(generate);
+  toast('Sample Miami trip loaded 🌴');
+}
+
+/* ---------- init ---------- */
+renderPlaces(); renderGroup(); renderWeather();
+if(state.places.length && tripDays().length) generate();
+</script>
+</body>
+</html>
